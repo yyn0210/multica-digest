@@ -1,0 +1,16 @@
+{
+  "name": "multica-digest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "VitePress site archiving the Daily News Digest and GEO Intelligence Daily reports",
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}
