@@ -54,7 +54,8 @@ jobs:
           git add docs/news docs/geo
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync daily digests [skip ci]"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
 
       - name: Build VitePress
