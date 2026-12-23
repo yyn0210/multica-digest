@@ -2,23 +2,21 @@
 
 这个仓库归档 Multica 工作区中两个自动化任务的产出，并使用 VitePress 自动构建、部署到 GitHub Pages：
 
-- **每日新闻摘要**：`/news/`
-- **GEO 情报日报**：`/geo/`
+- **每日新闻摘要**：`docs/news/` → `/news/`
+- **GEO 情报日报**：`docs/geo/` → `/geo/`
 
 ## 工作方式
 
-1. 两个 Multica autopilot 每天按计划运行，在 Multica 中创建 issue 并在评论里发布报告。
-2. 仓库内的 GitHub Actions 每天 11:00（Asia/Shanghai）运行 `npm run sync`，调用 Multica API 拉取这两个任务的最新报告，生成 `docs/news/*.md` 与 `docs/geo/*.md`。
-3. 同步结果自动提交回 `main`，随后 VitePress 构建并部署到 GitHub Pages。
-4. 也可以在 Actions 页面手动触发 `Sync content and deploy Pages`。
+1. 两个 Multica autopilot 以 `run_only` 模式每天定时运行，不创建 issue。
+2. 任务执行完成后，agent 直接克隆本仓库，把当天的 Markdown 报告写入 `docs/news/YYYY-MM-DD.md` 或 `docs/geo/YYYY-MM-DD.md`，运行 `npm run index` 更新目录，然后提交并推送到 `main`。
+3. 推送会触发 GitHub Actions：安装依赖 → 构建 VitePress → 部署到 GitHub Pages。
+4. 历史迁移脚本 `npm run sync` 保留用于从旧 issue 补录内容，日常流程不依赖它。
 
 ## 本地开发
 
 ```bash
 npm install
-# 需要 Multica API Token（可用 multica CLI 当前登录令牌）
-$env:MULTICA_TOKEN = "mat_..."
-npm run sync
+npm run index
 npm run docs:dev
 ```
 
@@ -29,8 +27,15 @@ npm run docs:build
 npm run docs:preview
 ```
 
-## 配置
+## 页面格式
 
-- 仓库 Secrets：`MULTICA_TOKEN`（Multica API Bearer Token）
-- GitHub Actions 中已内置工作区 ID 与服务地址；如更换工作区，修改 `.github/workflows/deploy.yml` 中的 `MULTICA_WORKSPACE_ID`。
-- 站点 base 路径默认是 `/multica-digest/`，可在部署时通过环境变量 `VITEPRESS_BASE` 覆盖（例如绑定自定义域名后设为 `/`）。
+新增报告页面需包含 frontmatter：
+
+```markdown
+---
+title: "每日新闻摘要 · 2026-12-23"
+date: "2026-12-23"
+---
+```
+
+`docs/*/index.md` 由 `npm run index` 自动生成，请勿手工编辑。
